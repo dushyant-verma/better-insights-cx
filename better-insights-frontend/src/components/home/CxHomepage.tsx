@@ -30,7 +30,7 @@ const PROBLEM_CARDS = [
     title: "Lost leads.",
     description:
       "Enquiries arrive across website forms, WhatsApp, ads, and calls—and slip through before anyone logs them.",
-    href: "/contact?solution=stop-losing-leads",
+    href: "/solutions/stop-losing-leads",
   },
   {
     number: "02",
@@ -51,7 +51,7 @@ const PROBLEM_CARDS = [
     title: "Late follow-ups.",
     description:
       "Without automated SLAs and routing, high-intent prospects wait hours or days for a first response.",
-    href: "/contact?solution=follow-up-faster",
+    href: "/solutions/follow-up-faster",
   },
   {
     number: "05",
@@ -459,7 +459,7 @@ export function CxHomepage() {
                 </h2>
               </div>
               <Link
-                href={`/work/${featuredStudy.slug}`}
+                href={`/case-studies/${featuredStudy.slug}`}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#1B1411] hover:underline"
               >
                 <span>Read the case study →</span>

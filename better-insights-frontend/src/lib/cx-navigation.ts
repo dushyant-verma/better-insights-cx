@@ -135,9 +135,9 @@ export const CASE_STUDIES_ITEMS: CxMenuItem[] = [
     desc: "Unified admissions discovery and automated counseling workflows",
   },
   {
-    label: "Featured: Multi-vertical business group",
-    href: "/case-studies/multi-vertical-business-group",
-    desc: "Consolidated sales, service, and executive SaaS analytics",
+    label: "Featured: Healthcare clinical operations",
+    href: "/case-studies/gt-diagnostics",
+    desc: "Modernized patient intake and encrypted diagnostic reporting with zero disruption",
   },
   {
     label: "Featured: International lead funnel",

@@ -20,11 +20,13 @@ export interface RelatedCardItem {
   title: string;
   description: string;
   href: string;
+  image?: string;
 }
 
 export interface SiblingLinkItem {
   label: string;
   href: string;
+  image?: string;
 }
 
 export interface FaqItem {
@@ -104,20 +106,32 @@ export function RelatedServicesPlatforms({
             <Link
               key={card.title}
               href={card.href}
-              className="group rounded-3xl bg-white p-7 border border-black/8 hover:border-[#1B1411]/30 transition-all flex flex-col justify-between shadow-sm"
+              className="group rounded-3xl bg-white overflow-hidden border border-black/8 hover:border-[#1B1411]/30 transition-all flex flex-col justify-between shadow-sm"
             >
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66574F]">
-                  {card.category}
-                </span>
-                <h3 className="mt-2 text-lg font-bold text-[#1B1411] group-hover:text-[#66574F] transition-colors">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#66574F] leading-relaxed">
-                  {card.description}
-                </p>
+                {card.image && (
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#FAF5F0]">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  </div>
+                )}
+                <div className="p-7 pb-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66574F]">
+                    {card.category}
+                  </span>
+                  <h3 className="mt-2 text-lg font-bold text-[#1B1411] group-hover:text-[#66574F] transition-colors">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#66574F] leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-black/8 inline-flex items-center gap-2 text-sm font-semibold text-[#1B1411]">
+              <div className="mx-7 my-6 pt-4 border-t border-black/8 inline-flex items-center gap-2 text-sm font-semibold text-[#1B1411]">
                 <span>Explore</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -206,15 +220,27 @@ export function SiblingNavigation({
         <h2 className="text-xl sm:text-2xl font-bold text-[#1B1411] mb-6">
           {heading}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {items.map((item) => (
             <Link
               key={item.href + item.label}
               href={item.href}
-              className="group rounded-2xl bg-white border border-black/8 hover:border-[#1B1411]/35 px-4 py-3.5 flex items-center justify-between gap-2 text-sm font-semibold text-[#1B1411] transition-colors"
+              className="group rounded-2xl bg-white border border-black/8 hover:border-[#1B1411]/35 overflow-hidden flex flex-col justify-between transition-colors"
             >
-              <span className="truncate">{item.label}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#66574F] group-hover:text-[#1B1411] flex-shrink-0" />
+              {item.image && (
+                <div className="aspect-[16/9] w-full overflow-hidden bg-[#EEE5DC]">
+                  <img
+                    src={item.image}
+                    alt={item.label}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                </div>
+              )}
+              <div className="px-4 py-3.5 flex items-center justify-between gap-2 text-sm font-semibold text-[#1B1411]">
+                <span className="truncate">{item.label}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#66574F] group-hover:text-[#1B1411] flex-shrink-0" />
+              </div>
             </Link>
           ))}
         </div>

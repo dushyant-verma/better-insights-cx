@@ -439,7 +439,7 @@ export const SECTION_10_CONFIGS: Record<string, SolutionSection10Config> = {
     relatedService: {
       title: "Analytics & Business Intelligence",
       description: "Cross-system data blending and executive KPI dashboards.",
-      href: "/services/analytics-bi",
+      href: "/services/analytics-business-intelligence",
     },
     relatedPlatform: {
       title: "Zoho One",
@@ -640,7 +640,7 @@ export const SECTION_10_CONFIGS: Record<string, SolutionSection10Config> = {
     relatedService: {
       title: "Managed Optimization Services",
       description: "Ongoing CX Architect cadence, cleanup, and continuous enablement.",
-      href: "/services/managed-optimization",
+      href: "/services/managed-optimization-services",
     },
     relatedPlatform: {
       title: "Salesforce Consulting",
@@ -785,7 +785,7 @@ export const SECTION_10_CONFIGS: Record<string, SolutionSection10Config> = {
     relatedService: {
       title: "Custom Application Development",
       description: "Secure patient portals and encrypted diagnostic reporting pipelines.",
-      href: "/services/custom-apps",
+      href: "/services/custom-application-development",
     },
     relatedPlatform: {
       title: "WhatsApp Integration",
@@ -1211,7 +1211,7 @@ export const SECTION_10_CONFIGS: Record<string, SolutionSection10Config> = {
     relatedService: {
       title: "Custom Application Development",
       description: "Modern web portals and custom integrations synced to your CRM.",
-      href: "/services/custom-apps",
+      href: "/services/custom-application-development",
     },
     relatedPlatform: {
       title: "Zoho One",
@@ -1732,7 +1732,7 @@ export const SECTION_10_CONFIGS: Record<string, SolutionSection10Config> = {
     relatedService: {
       title: "Analytics & Business Intelligence",
       description: "Closed-loop marketing attribution and ROAS dashboards.",
-      href: "/services/analytics-bi",
+      href: "/services/analytics-business-intelligence",
     },
     relatedPlatform: {
       title: "Website & Forms",
