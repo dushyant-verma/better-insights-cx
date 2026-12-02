@@ -114,47 +114,8 @@ export function CxHomepage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Scroll-triggered reveal animations using GSAP if available, respecting reduced motion
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    const win = window as Window & {
-      gsap?: {
-        fromTo: (
-          targets: Element[] | NodeListOf<Element>,
-          fromVars: Record<string, unknown>,
-          toVars: Record<string, unknown>
-        ) => void;
-        registerPlugin?: (...args: unknown[]) => void;
-      };
-      ScrollTrigger?: unknown;
-    };
-
-    if (!win.gsap || !win.ScrollTrigger || !containerRef.current) return;
-    win.gsap.registerPlugin?.(win.ScrollTrigger);
-
-    const blocks = containerRef.current.querySelectorAll("[data-cx-reveal]");
-    blocks.forEach((el) => {
-      win.gsap?.fromTo(
-        [el],
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            once: true,
-          },
-        }
-      );
-    });
-  }, []);
+  // Scroll-triggered typography reveals, SplitText lines, and scrubbed highlights
+  // are handled globally by GlobalScrollTypographyOrchestrator in SiteLayout.
 
   // Featured Case Study: Course Proxy (real verified project from PORTFOLIO_PROJECTS)
   const featuredStudy = PORTFOLIO_PROJECTS[1];
@@ -235,7 +196,10 @@ export function CxHomepage() {
                 <span className="bg-gradient-to-r from-[#FAF5F0] via-[#E5FDB4] to-[#CBFC6B] bg-clip-text text-transparent">
                   We
                 </span>
-                <span className="inline-flex items-center justify-center min-w-[5.2ch] sm:min-w-[8.8ch] px-3 sm:px-4 py-0.5 rounded-2xl bg-[#CBFC6B] text-[#1B1411] overflow-hidden">
+                <span
+                  data-cx-rotating="true"
+                  className="inline-flex items-center justify-center min-w-[5.2ch] sm:min-w-[8.8ch] px-3 sm:px-4 py-0.5 rounded-2xl bg-[#CBFC6B] text-[#1B1411] overflow-hidden"
+                >
                   <span
                     key={HERO_VERBS[verbIndex]}
                     className="inline-block animate-[fadeSlide_0.45s_ease]"
@@ -533,8 +497,15 @@ export function CxHomepage() {
         >
           <div className="max-w-5xl mx-auto text-center" data-cx-reveal>
             <Quote className="w-9 h-9 text-[#CBFC6B] mx-auto mb-6 opacity-80" />
-            <blockquote className="text-2xl sm:text-4xl font-medium tracking-[-0.02em] leading-snug text-[#FAF5F0]">
-              &ldquo;A truly collaborative partner. Better Insights modernized our patient management and diagnostic reporting infrastructure with zero disruption to daily clinical operations.&rdquo;
+            <blockquote
+              data-cx-scrub="true"
+              className="text-2xl sm:text-4xl font-medium tracking-[-0.02em] leading-snug text-[#FAF5F0]"
+            >
+              &ldquo;A truly collaborative partner. Better Insights modernized our patient management and diagnostic reporting infrastructure with{" "}
+              <span className="cx-highlight-scrub text-[#CBFC6B]">
+                zero disruption to daily clinical operations.
+              </span>
+              &rdquo;
             </blockquote>
             <div className="mt-8">
               <div className="text-base font-semibold text-[#CBFC6B]">

@@ -123,14 +123,34 @@ export function MergedHeader() {
     };
   }, [isAnyMegaMenuOpen]);
 
-  // Synchronize Lenis scroll locking with mobile menu and video modal open state
+  // Synchronize Lenis and native scroll locking with mobile menu and video modal open state
   useEffect(() => {
-    const win = window as Window & { lenis?: { stop: () => void; start: () => void } };
-    if (mobileMenuOpen || showreelOpen) {
-      win.lenis?.stop();
+    const win = window as Window & {
+      lenis?: { stop?: () => void; start?: () => void } | null;
+    };
+    const isLocked = mobileMenuOpen || showreelOpen;
+
+    if (isLocked) {
+      if (typeof win.lenis?.stop === "function") {
+        win.lenis.stop();
+      }
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
     } else {
-      win.lenis?.start();
+      if (typeof win.lenis?.start === "function") {
+        win.lenis.start();
+      }
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     }
+
+    return () => {
+      if (typeof win.lenis?.start === "function") {
+        win.lenis.start();
+      }
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
   }, [mobileMenuOpen, showreelOpen]);
 
   // Keyboard navigation: Escape closes dropdowns and modals

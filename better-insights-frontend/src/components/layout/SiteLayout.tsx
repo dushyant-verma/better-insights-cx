@@ -10,6 +10,7 @@ import { FloatingWhatsApp } from "@/components/navigation/FloatingWhatsApp";
 import { FloatingChatbot } from "@/components/chat/FloatingChatbot";
 
 import { MagneticCursor } from "@/components/ui/magnetic-cursor";
+import { GlobalScrollTypographyOrchestrator } from "@/components/animations/ScrollTypography";
 
 export function SiteLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -61,6 +62,7 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
         </defs>
       </svg>
 
+      <GlobalScrollTypographyOrchestrator />
       <MagneticCursor
         magneticFactor={0.25}
         lerpAmount={0.14}

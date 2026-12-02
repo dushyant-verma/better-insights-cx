@@ -408,5 +408,18 @@ p {
   }
 }
 
+/* Acxiom-style scroll-scrubbed highlight progress (--hl-progress: 0 -> 1) */
+.cx-highlight-scrub {
+  background-image: linear-gradient(
+    90deg,
+    rgba(203, 252, 107, 0.22) calc(var(--hl-progress, 0) * 100%),
+    transparent calc(var(--hl-progress, 0) * 100%)
+  );
+  border-radius: 0.25rem;
+  padding: 0 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 
 
