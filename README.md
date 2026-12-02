@@ -18,3 +18,5 @@ The web application is located inside the `better-insights-frontend` directory. 
    ```
 3. Leave **Framework Preset** as **Next.js** (automatically detected once the Root Directory is set).
 4. Save and trigger a new deployment.
+
+# better-insights-cx
