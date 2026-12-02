@@ -1,37 +1,78 @@
 import { MetadataRoute } from "next";
-import { getPosts, getCaseStudies } from "@/lib/wordpress/api";
+import { getPosts } from "@/lib/wordpress/api";
+import { SOLUTIONS_BY_NEED, SOLUTIONS_BY_INDUSTRY, SOLUTIONS_BY_ROLE } from "@/lib/data/solutions-catalog";
+import { SERVICE_PRACTICE_PAGES } from "@/lib/data/cx-pages";
+import { getPublicCaseStudies } from "@/lib/data/cx-case-studies";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Public production URL - strictly exclude localhost
-  const siteUrl = "https://betterinsights.in";
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://betterinsights.in").replace(/\/$/, "");
+  const now = new Date();
 
-  // Static public routes
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${siteUrl}/`, lastModified: new Date(), changeFrequency: "daily", priority: 1.0 },
-    { url: `${siteUrl}/services`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.95 },
-    { url: `${siteUrl}/services/website-development`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/services/crm-integrations`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/services/ai-automation`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/services/digital-growth`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/services/digital-transformation`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/services/technology-engineering`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/work`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/our-work`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/culture`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/insights`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${siteUrl}/our-clientele`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.75 },
-    { url: `${siteUrl}/clientele`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${siteUrl}/careers`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
-    { url: `${siteUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/cpr-tool`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
-    { url: `${siteUrl}/write-for-us`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
-    { url: `${siteUrl}/privacy-policy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/terms-and-conditions`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/sitemap`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
+    { url: `${siteUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${siteUrl}/approach`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${siteUrl}/services`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/platforms/zoho/one`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/platforms/salesforce`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/platforms/zoho-or-salesforce`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${siteUrl}/case-studies`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/testimonials`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${siteUrl}/insights`, lastModified: now, changeFrequency: "daily", priority: 0.85 },
+    { url: `${siteUrl}/guides/crm-readiness-checklist`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/events/fixing-lead-leakage`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/resources/faqs`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/how-we-work`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${siteUrl}/partners`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
+    { url: `${siteUrl}/data-protection`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${siteUrl}/careers`, lastModified: now, changeFrequency: "weekly", priority: 0.75 },
+    { url: `${siteUrl}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${siteUrl}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/terms-and-conditions`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${siteUrl}/cookies`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  // Dynamic posts
+  const needRoutes: MetadataRoute.Sitemap = [
+    ...SOLUTIONS_BY_NEED.map((s) => ({
+      url: `${siteUrl}/solutions/${s.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    })),
+    { url: `${siteUrl}/solutions/were-firefighting`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${siteUrl}/solutions/build-before-you-scale`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+  ];
+
+  const industryRoutes: MetadataRoute.Sitemap = SOLUTIONS_BY_INDUSTRY.map((s) => ({
+    url: `${siteUrl}/industries/${s.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  const roleRoutes: MetadataRoute.Sitemap = SOLUTIONS_BY_ROLE.map((s) => ({
+    url: `${siteUrl}/roles/${s.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const serviceRoutes: MetadataRoute.Sitemap = Object.keys(SERVICE_PRACTICE_PAGES)
+    .filter((slug) => slug !== "our-approach")
+    .map((slug) => ({
+      url: `${siteUrl}/services/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    }));
+
+  const caseStudyRoutes: MetadataRoute.Sitemap = getPublicCaseStudies().map((cs) => ({
+    url: `${siteUrl}/case-studies/${cs.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
   let postRoutes: MetadataRoute.Sitemap = [];
   try {
     const { posts } = await getPosts({ perPage: 100 });
@@ -42,22 +83,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
   } catch {
-    // Graceful fallback if WP is offline
+    // Fallback
   }
 
-  // Dynamic case studies
-  let caseStudyRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const caseStudies = await getCaseStudies();
-    caseStudyRoutes = caseStudies.map((cs) => ({
-      url: `${siteUrl}/work/${cs.slug}`,
-      lastModified: new Date(cs.modified || cs.date),
-      changeFrequency: "monthly",
-      priority: 0.75,
-    }));
-  } catch {
-    // Graceful fallback
-  }
-
-  return [...staticRoutes, ...postRoutes, ...caseStudyRoutes];
+  return [
+    ...staticRoutes,
+    ...needRoutes,
+    ...industryRoutes,
+    ...roleRoutes,
+    ...serviceRoutes,
+    ...caseStudyRoutes,
+    ...postRoutes,
+  ];
 }

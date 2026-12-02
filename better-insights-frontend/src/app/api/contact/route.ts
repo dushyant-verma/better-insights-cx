@@ -155,38 +155,28 @@ export async function POST(req: NextRequest) {
   const cleanMessage = sanitizeText(message, 5000);
   const cleanTab = sanitizeText(tab || "project", 50);
 
-  // 7. Backend forwarding (WordPress AJAX lead/enquiry handler)
-  // Skip external network forward if in test or mock environment
-  const isMock =
-    process.env.NODE_ENV === "test" ||
-    process.env.MOCK_WP === "true" ||
-    req.headers.get("x-mock-test") === "true";
-  if (!isMock) {
-    const wpBase = (
-      process.env.WORDPRESS_URL ||
-      process.env.NEXT_PUBLIC_WORDPRESS_URL ||
-      "http://localhost/betterinsights"
-    ).replace(/\/$/, "");
-
-    const formParams = new URLSearchParams();
-    formParams.append("action", "bi_submit_enquiry");
-    formParams.append("bi_contact_name", cleanName);
-    formParams.append("bi_contact_email", cleanEmail);
-    if (cleanPhone) formParams.append("bi_contact_phone", cleanPhone);
-    if (cleanCompany) formParams.append("bi_contact_company", cleanCompany);
-    if (cleanServices) formParams.append("bi_contact_services", cleanServices);
-    if (cleanBudget) formParams.append("bi_contact_budget", cleanBudget);
-    if (cleanMessage) formParams.append("bi_contact_message", cleanMessage);
-    if (cleanTab) formParams.append("bi_contact_tab", cleanTab);
-
+  if (process.env.NODE_ENV !== "test" && req.headers.get("x-mock-test") !== "true") {
+    const backendUrl = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001").replace(/\/$/, "");
     try {
-      await fetch(`${wpBase}/wp-admin/admin-ajax.php`, {
+      const backendRes = await fetch(`${backendUrl}/api/contact`, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formParams.toString(),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          company: cleanCompany,
+          services: cleanServices,
+          budget: cleanBudget,
+          message: cleanMessage,
+          tab: cleanTab,
+        }),
       });
-    } catch (wpErr) {
-      console.warn("[Contact API] WP forward warning:", wpErr);
+      if (!backendRes.ok) {
+        console.warn("[Contact API] Backend returned status:", backendRes.status);
+      }
+    } catch (err) {
+      console.warn("[Contact API] Backend forward warning:", err);
     }
   }
 

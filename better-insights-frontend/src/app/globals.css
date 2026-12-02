@@ -348,4 +348,65 @@ p {
   }
 }
 
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cx-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cx-logo-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100% !important;
+  }
+}
+
+@keyframes cxLogoMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.cx-logo-track {
+  animation: cxLogoMarquee 40s linear infinite;
+  will-change: transform;
+}
+
+.cx-logo-marquee:hover .cx-logo-track {
+  animation-play-state: paused;
+}
+
+@keyframes cxFlowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.cx-flow-line {
+  stroke-dasharray: 6 8;
+  animation: cxFlowDash 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-flow-line {
+    animation: none;
+  }
+}
+
+
 

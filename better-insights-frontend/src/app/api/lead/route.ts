@@ -118,29 +118,21 @@ export async function POST(req: NextRequest) {
     const cleanWebsite = sanitizeText(website || "", 200);
     const cleanMessage = sanitizeText(message || "", 2000);
 
-    const wpBase = (
-      process.env.WORDPRESS_URL ||
-      process.env.NEXT_PUBLIC_WORDPRESS_URL ||
-      "http://localhost/betterinsights"
-    ).replace(/\/$/, "");
-
-    // Forward to WordPress backend AJAX lead handler
-    const formParams = new URLSearchParams();
-    formParams.append("action", "bi_submit_footer_lead");
-    formParams.append("bi_lead_name", cleanName);
-    formParams.append("bi_lead_email", cleanEmail);
-    formParams.append("bi_lead_phone", cleanPhone);
-    if (cleanWebsite) formParams.append("bi_lead_website", cleanWebsite);
-    if (cleanMessage) formParams.append("bi_lead_message", cleanMessage);
-
+    const backendUrl = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001").replace(/\/$/, "");
     try {
-      await fetch(`${wpBase}/wp-admin/admin-ajax.php`, {
+      await fetch(`${backendUrl}/api/lead`, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formParams.toString(),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          phone: cleanPhone,
+          website: cleanWebsite,
+          message: cleanMessage,
+        }),
       });
-    } catch {
-      // Intentionally swallowed so internal network topology isn't leaked
+    } catch (err) {
+      console.warn("[Lead API] Backend forward warning:", err);
     }
 
     return NextResponse.json({

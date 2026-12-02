@@ -1,11 +1,11 @@
 # Better Insights
 
-Better Insights website and headless digital platform.
+Better Insights digital platform built on the Next.js / React / Node.js stack.
 
 ## Repository Structure
 
-- `better-insights-frontend/`: Next.js 16 frontend application (React 19, TypeScript, Tailwind CSS, Turbopack).
-- `wp-content/`: WordPress CMS backend files, custom `astra-child` theme, templates, and plugins.
+- `better-insights-frontend/`: Next.js 16 application (React 19, TypeScript, Tailwind CSS, Turbopack, Node.js API routes).
+- `better-insights-frontend/public/`: Static assets, uploads, and team media.
 
 ## Deployment on Vercel
 

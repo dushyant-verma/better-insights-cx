@@ -1,17 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Phone, Mail, MapPin } from "lucide-react";
-import { BlobButton } from "@/components/ui/BlobButton";
+import { Phone, Mail, MapPin, MessageCircle, CheckCircle2 } from "lucide-react";
 import { openMarketingPlanModal } from "@/components/forms/LeadModal";
+import {
+  BETTER_INSIGHTS_WHATSAPP_NUMBER,
+  BETTER_INSIGHTS_WHATSAPP_PREFILL,
+} from "@/components/navigation/FloatingWhatsApp";
 import "@/styles/shape-footer.css";
 
 interface FooterProps {
   onOpenLeadModal?: () => void;
 }
 
-export function Footer({ onOpenLeadModal }: FooterProps) {
+export function Footer({ onOpenLeadModal: _onOpenLeadModal }: FooterProps) {
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterSent, setNewsletterSent] = useState(false);
+
   const handleBackToTop = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     if (typeof window !== "undefined") {
@@ -19,13 +25,31 @@ export function Footer({ onOpenLeadModal }: FooterProps) {
     }
   };
 
-  const handleCtaClick = () => {
-    if (onOpenLeadModal) {
-      onOpenLeadModal();
-    } else {
-      openMarketingPlanModal();
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    try {
+      await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Footer Newsletter Subscriber",
+          email: newsletterEmail.trim(),
+          phone: "0000000000",
+          website: "Footer Newsletter",
+          message: "Newsletter sign-up from global footer",
+        }),
+      });
+      setNewsletterSent(true);
+      setNewsletterEmail("");
+    } catch {
+      // Keep silent if offline
     }
   };
+
+  const whatsappUrl = `https://api.whatsapp.com/send?phone=${BETTER_INSIGHTS_WHATSAPP_NUMBER}&text=${encodeURIComponent(
+    BETTER_INSIGHTS_WHATSAPP_PREFILL
+  )}`;
 
   return (
     <footer
@@ -155,7 +179,7 @@ export function Footer({ onOpenLeadModal }: FooterProps) {
               ================================================================= */}
           <div className="shape-mobile-bottom-logo" aria-hidden="true">
             <span className="shape-mobile-wordmark">
-              Better Insights<span className="text-[#CBFC6B]">.</span>
+              Better Insights CX<span className="text-[#CBFC6B]">.</span>
             </span>
           </div>
 
@@ -193,135 +217,217 @@ export function Footer({ onOpenLeadModal }: FooterProps) {
           </div>
 
           {/* =================================================================
-              TOP CONTENT SECTION (Indented to clear Top-Left Cutout)
+              TOP CONTENT SECTION – APPROVED 6-COLUMN FOOTER (SECTION 7.1)
               ================================================================= */}
           <div className="shape-footer-top-section">
-            <div className="shape-footer-grid">
-              {/* Column 1: CTA pitch & Reviews */}
-              <div className="shape-footer-pitch-col">
-                <h2 id="footer-pitch-heading" className="shape-footer-pitch-title">
-                  Ready to build
-                  <br />
-                  something better?
-                </h2>
-
-                <div className="shape-footer-cta-row">
-                  <BlobButton
-                    size="md"
-                    icon="arrow-up-right"
-                    onClick={handleCtaClick}
-                    href="/contact"
-                    ariaLabel="Book a Call"
-                  >
-                    Book a Call
-                  </BlobButton>
-                </div>
-              </div>
-
-              {/* Navigation Columns Group (2-column on mobile, display:contents on desktop) */}
-              <div className="shape-footer-nav-group">
-                {/* Column 2: Learn */}
-                <nav className="shape-footer-nav-col" aria-label="Learn navigation">
-                  <h3 className="shape-footer-col-header">Learn</h3>
-                  <ul className="shape-footer-nav-list">
-                    <li>
-                      <Link href="/about" className="shape-footer-nav-link">
-                        About
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/culture" className="shape-footer-nav-link">
-                        Culture
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/our-clientele" className="shape-footer-nav-link">
-                        Testimonials
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/services" className="shape-footer-nav-link">
-                        Processes
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/services#faqs" className="shape-footer-nav-link">
-                        FAQs
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/insights" className="shape-footer-nav-link">
-                        Blog
-                      </Link>
-                    </li>
-                  </ul>
-                </nav>
-
-                {/* Column 3: Explore */}
-                <nav className="shape-footer-nav-col" aria-label="Explore navigation">
-                  <h3 className="shape-footer-col-header">Explore</h3>
-                  <ul className="shape-footer-nav-list">
-                    <li>
-                      <Link href="/" className="shape-footer-nav-link">
-                        Home
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/work" className="shape-footer-nav-link">
-                        Work
-                        <span className="shape-new-badge">NEW</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/services" className="shape-footer-nav-link">
-                        Services
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/careers" className="shape-footer-nav-link">
-                        Careers
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/our-clientele" className="shape-footer-nav-link">
-                        Clientele
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/contact" className="shape-footer-nav-link">
-                        Contact
-                      </Link>
-                    </li>
-                  </ul>
-                </nav>
-              </div>
-
-              {/* Column 3: Get in touch */}
-              <div className="shape-footer-contact-col">
-                <h3 className="shape-footer-col-header">Get in touch</h3>
+            <div className="shape-footer-six-grid">
+              {/* Column 1 – Solutions */}
+              <nav className="shape-footer-nav-col" aria-label="Solutions navigation">
+                <h3 className="shape-footer-col-header">Solutions</h3>
                 <ul className="shape-footer-nav-list">
                   <li>
-                    <div className="shape-contact-item">
-                      <Phone className="shape-contact-icon" />
-                      <a href="tel:+919509996730">+91 950 999 6730</a>
-                    </div>
+                    <Link href="/solutions/stop-losing-leads" className="shape-footer-nav-link">
+                      Stop losing leads
+                    </Link>
                   </li>
                   <li>
+                    <Link href="/solutions/automate-manual-work" className="shape-footer-nav-link">
+                      Automate manual work
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/solutions/connect-scattered-tools" className="shape-footer-nav-link">
+                      Connect your tools
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/solutions/whole-business-one-view" className="shape-footer-nav-link">
+                      See your business in one view
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/solutions/stop-losing-leads" className="shape-footer-nav-link text-[#CBFC6B]">
+                      All solutions
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* Column 2 – Industries */}
+              <nav className="shape-footer-nav-col" aria-label="Industries navigation">
+                <h3 className="shape-footer-col-header">Industries</h3>
+                <ul className="shape-footer-nav-list">
+                  <li>
+                    <Link href="/industries/education" className="shape-footer-nav-link">
+                      Education
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/healthcare" className="shape-footer-nav-link">
+                      Healthcare
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/real-estate" className="shape-footer-nav-link">
+                      Real Estate
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/manufacturing-b2b" className="shape-footer-nav-link">
+                      Manufacturing &amp; B2B
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/professional-services" className="shape-footer-nav-link">
+                      Professional Services
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/wealth-management-financial-services" className="shape-footer-nav-link">
+                      Wealth Management
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/industries/veterinary-pet-care" className="shape-footer-nav-link">
+                      Pet Care
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* Column 3 – Services */}
+              <nav className="shape-footer-nav-col" aria-label="Services navigation">
+                <h3 className="shape-footer-col-header">Services</h3>
+                <ul className="shape-footer-nav-list">
+                  <li>
+                    <Link href="/services/systems-discovery" className="shape-footer-nav-link">
+                      Discovery
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/services/architecture-design" className="shape-footer-nav-link">
+                      Architecture Design
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/services/system-implementation" className="shape-footer-nav-link">
+                      Implementation
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/services/systems-integration" className="shape-footer-nav-link">
+                      Integration
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/services/business-process-automation" className="shape-footer-nav-link">
+                      Automation
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/services/managed-optimization-services" className="shape-footer-nav-link">
+                      Managed Optimization
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* Column 4 – Platforms */}
+              <nav className="shape-footer-nav-col" aria-label="Platforms navigation">
+                <h3 className="shape-footer-col-header">Platforms</h3>
+                <ul className="shape-footer-nav-list">
+                  <li>
+                    <Link href="/platforms/zoho/one" className="shape-footer-nav-link">
+                      Zoho
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/platforms/salesforce" className="shape-footer-nav-link">
+                      Salesforce
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/platforms/integrations/whatsapp" className="shape-footer-nav-link">
+                      Integrations
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* Column 5 – Company */}
+              <nav className="shape-footer-nav-col" aria-label="Company navigation">
+                <h3 className="shape-footer-col-header">Company</h3>
+                <ul className="shape-footer-nav-list">
+                  <li>
+                    <Link href="/about" className="shape-footer-nav-link">
+                      About
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/how-we-work" className="shape-footer-nav-link">
+                      How we work
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/partners" className="shape-footer-nav-link">
+                      Partnerships
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/data-protection" className="shape-footer-nav-link">
+                      Data protection
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/careers" className="shape-footer-nav-link">
+                      Careers
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/case-studies" className="shape-footer-nav-link">
+                      Case studies
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/insights" className="shape-footer-nav-link">
+                      Insights
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* Column 6 – Contact */}
+              <div className="shape-footer-contact-col">
+                <h3 className="shape-footer-col-header">Contact</h3>
+                <ul className="shape-footer-nav-list space-y-3">
+                  <li>
                     <div className="shape-contact-item">
-                      <Mail className="shape-contact-icon" />
-                      <a href="mailto:contact@betterinsights.in">
+                      <Mail className="shape-contact-icon flex-shrink-0" />
+                      <a href="mailto:contact@betterinsights.in" className="break-all">
                         contact@betterinsights.in
                       </a>
                     </div>
                   </li>
                   <li>
                     <div className="shape-contact-item">
-                      <MapPin className="shape-contact-icon" />
-                      <div>
-                        <p className="font-medium text-white">Better Insights</p>
-                        <p className="text-white/70">Pune, Maharashtra</p>
-                        <p className="text-white/70">India</p>
-                      </div>
+                      <Phone className="shape-contact-icon flex-shrink-0" />
+                      <a href="tel:+919509996730">+91 950 999 6730</a>
+                    </div>
+                  </li>
+                  <li>
+                    <div className="shape-contact-item">
+                      <MessageCircle className="shape-contact-icon flex-shrink-0" />
+                      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                        WhatsApp
+                      </a>
+                    </div>
+                  </li>
+                  <li>
+                    <div className="shape-contact-item items-start">
+                      <MapPin className="shape-contact-icon flex-shrink-0 mt-0.5" />
+                      <p className="text-white/75 text-xs leading-relaxed">
+                        Office No. 828, Clover Hills Plaza, Undri Pisoli Rd, Kondhwa, Pune 411048.
+                      </p>
                     </div>
                   </li>
                 </ul>
@@ -333,30 +439,76 @@ export function Footer({ onOpenLeadModal }: FooterProps) {
               MASSIVE OVERSIZED HEADLINE (Desktop >= 1024px)
               ================================================================= */}
           <div className="shape-footer-massive-text" aria-hidden="true">
-            Better Insights<span className="text-[#CBFC6B]">.</span>
+            Better Insights CX<span className="text-[#CBFC6B]">.</span>
           </div>
 
           {/* =================================================================
-              BOTTOM LEGAL BAR
+              BOTTOM FOOTER BAR (Partner Badges, LinkedIn, Newsletter, Legal)
               ================================================================= */}
-          <div className="shape-footer-bottom-bar">
-            <div className="shape-footer-brand-meta">
-              <span className="shape-footer-wordmark">
-                Better Insights<span>.</span>
-              </span>
-              <span>© Better Insights 2026</span>
-              <span className="shape-footer-separator">|</span>
-              <span>Company CIN - U82990RJ2023PTC086216</span>
+          <div className="border-t border-white/10 pt-6 space-y-5 relative z-20">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              {/* Partner Badges + LinkedIn */}
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#CBFC6B]" />
+                  Zoho Authorised Partner
+                </span>
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-white">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#CBFC6B]" />
+                  Salesforce Consulting Partner
+                </span>
+                <a
+                  href="https://www.linkedin.com/company/better-insights-bi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-white hover:border-[#CBFC6B] hover:text-[#CBFC6B] transition-colors"
+                >
+                  LinkedIn →
+                </a>
+              </div>
+
+              {/* Newsletter Sign-Up */}
+              {newsletterSent ? (
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#CBFC6B]">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Subscribed to Better Insights CX updates.</span>
+                </div>
+              ) : (
+                <form onSubmit={handleNewsletterSubmit} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <label htmlFor="footer-newsletter-email" className="sr-only">
+                    Newsletter email
+                  </label>
+                  <input
+                    id="footer-newsletter-email"
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="Newsletter email"
+                    className="rounded-full bg-white/[0.07] border border-white/15 px-4 py-2 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-[#CBFC6B] min-w-[200px]"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-full bg-[#CBFC6B] text-[#111113] px-4 py-2 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+                  >
+                    Subscribe
+                  </button>
+                </form>
+              )}
             </div>
 
-            <div className="shape-footer-legal-links">
-              <span>All Rights Reserved</span>
-              <span className="shape-footer-separator">|</span>
-              <Link href="/privacy-policy">Privacy Policy</Link>
-              <span className="shape-footer-separator">|</span>
-              <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
-              <span className="shape-footer-separator">|</span>
-              <Link href="/sitemap">Sitemap</Link>
+            <div className="shape-footer-bottom-bar !px-0 !pt-4 !pb-0 border-t border-white/10">
+              <div className="shape-footer-brand-meta">
+                <span>© 2026 Better Insights CX, a brand of Better Insights Group Private Limited.</span>
+              </div>
+
+              <div className="shape-footer-legal-links">
+                <Link href="/privacy-policy">Privacy</Link>
+                <span className="shape-footer-separator">|</span>
+                <Link href="/terms-and-conditions">Terms</Link>
+                <span className="shape-footer-separator">|</span>
+                <Link href="/cookies">Cookies</Link>
+              </div>
             </div>
           </div>
         </div>

@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { getAllServices, getServiceBySlug } from "@/lib/data/services";
 import { getPosts } from "@/lib/wordpress/api";
 import { SingleServiceTemplate } from "@/components/services/SingleServiceTemplate";
+import { SERVICE_PRACTICE_PAGES } from "@/lib/data/cx-pages";
+import { ServiceTemplate } from "@/components/templates/ServiceTemplate";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -22,11 +24,26 @@ export async function generateStaticParams() {
     });
   });
 
+  Object.keys(SERVICE_PRACTICE_PAGES).forEach((slug) => {
+    if (!staticParams.some((p) => p.slug === slug)) {
+      staticParams.push({ slug });
+    }
+  });
+
   return staticParams;
 }
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const { slug } = await params;
+  const practiceData = SERVICE_PRACTICE_PAGES[slug];
+  if (practiceData) {
+    return {
+      title: practiceData.title,
+      description: practiceData.description,
+      alternates: { canonical: `/services/${slug}` },
+      openGraph: { title: practiceData.title, description: practiceData.description },
+    };
+  }
   const service = getServiceBySlug(slug);
 
   if (!service) {
@@ -72,6 +89,10 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
 
 export default async function SingleServicePage({ params }: ServicePageProps) {
   const { slug } = await params;
+  const practiceData = SERVICE_PRACTICE_PAGES[slug];
+  if (practiceData) {
+    return <ServiceTemplate data={practiceData} />;
+  }
   const service = getServiceBySlug(slug);
 
   if (!service) {

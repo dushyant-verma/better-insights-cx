@@ -97,35 +97,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const wpBase = (
-      process.env.WORDPRESS_URL ||
-      process.env.NEXT_PUBLIC_WORDPRESS_URL ||
-      "http://localhost/betterinsights"
-    ).replace(/\/$/, "");
-
-    // Prepare multipart payload for WordPress AJAX careers handler
-    const wpFormData = new FormData();
-    wpFormData.append("action", "bi_submit_career_application");
-    wpFormData.append("applicant_name", name);
-    wpFormData.append("applicant_email", email);
-    wpFormData.append("applicant_phone", phone);
-    wpFormData.append("applicant_position", position);
-    wpFormData.append("applicant_resume", resume);
-    if (department) wpFormData.append("applicant_department", department);
-    if (linkedin) wpFormData.append("applicant_linkedin", linkedin);
-    if (portfolio) wpFormData.append("applicant_portfolio", portfolio);
-    if (coverLetter) wpFormData.append("applicant_cover_letter", coverLetter);
-    wpFormData.append("privacy_consent", "1");
-
+    const backendUrl = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001").replace(/\/$/, "");
     try {
-      const wpRes = await fetch(`${wpBase}/wp-admin/admin-ajax.php`, {
+      const backendForm = new FormData();
+      backendForm.append("name", name);
+      backendForm.append("email", email);
+      backendForm.append("phone", phone);
+      backendForm.append("position", position);
+      backendForm.append("resume", resume);
+      if (department) backendForm.append("department", department);
+      if (linkedin) backendForm.append("linkedin", linkedin);
+      if (portfolio) backendForm.append("portfolio", portfolio);
+      if (coverLetter) backendForm.append("coverLetter", coverLetter);
+
+      await fetch(`${backendUrl}/api/careers/apply`, {
         method: "POST",
-        body: wpFormData,
+        body: backendForm,
       });
-      const wpText = await wpRes.text();
-      console.log("[Careers API] WP forward response:", wpText);
-    } catch (wpErr) {
-      console.warn("[Careers API] WP forward error:", wpErr);
+    } catch (err) {
+      console.warn("[Careers API] Backend forward warning:", err);
     }
 
     return NextResponse.json({

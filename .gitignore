@@ -1,8 +1,14 @@
 # Environment & Secrets
 .env
+.env.*
+!.env.example
+!**/.env.example
 .env*.local
 *.env.local
 wp-config.php
+
+# Git Worktrees
+.worktrees/
 
 # Node & Package Managers
 **/node_modules/
@@ -21,6 +27,7 @@ better-insights-frontend/out/
 better-insights-frontend/build/
 better-insights-frontend/dist/
 better-insights-frontend/.vercel/
+**/.vercel/
 better-insights-frontend/next-env.d.ts
 better-insights-frontend/*.tsbuildinfo
 

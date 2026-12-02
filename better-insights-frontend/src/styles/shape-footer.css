@@ -460,6 +460,56 @@
 .shape-footer-top-section {
   position: relative;
   z-index: 20;
+  padding-left: 3.5rem;
+  padding-top: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .shape-footer-top-section {
+    padding-left: 4.5rem;
+    padding-top: 0.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shape-footer-top-section {
+    padding-left: 5.25rem;
+    padding-top: 2rem;
+  }
+}
+
+/* Balanced 6-column grid for Section 7.1 footer */
+.shape-footer-six-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.25rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .shape-footer-six-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shape-footer-six-grid {
+    grid-template-columns:
+      minmax(0, 1.05fr)
+      minmax(0, 1.05fr)
+      minmax(0, 1fr)
+      minmax(0, 0.72fr)
+      minmax(0, 0.9fr)
+      minmax(0, 1.45fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .shape-footer-six-grid {
+    gap: 2.25rem;
+  }
 }
 
 /* Grid layout */
@@ -742,14 +792,14 @@
   .shape-footer-massive-text {
     display: block;
     font-family: inherit;
-    font-size: clamp(3.2rem, 13.3vw, 11.8rem);
+    font-size: clamp(2.5rem, 10.4vw, 9.5rem);
     font-weight: 650;
     color: #FFFFFF;
     letter-spacing: -0.04em;
     line-height: 0.95;
     white-space: nowrap;
-    margin-top: 4.5rem;
-    margin-bottom: 3.25rem;
+    margin-top: 3.75rem;
+    margin-bottom: 2.75rem;
     user-select: none;
     max-width: 100%;
     position: relative;
